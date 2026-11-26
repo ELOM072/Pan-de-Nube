@@ -1,0 +1,7 @@
+harina de trigo,5000.0g,1000.0g,$145.0,g
+azucar glass,450.0g,500.0g,$68.5,g
+mantequilla sin sal,1200.0g,400.0g,$210.0,g
+leche entera,3500.0ml,1000.0ml,$98.0,ml
+extracto de vainilla,120.0ml,150.0ml,$135.0,ml
+huevo organico,24pza,12pza,$96.0,pza
+fresa fresca,300.0g,400.0g,$85.0,g

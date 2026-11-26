@@ -1,0 +1,6 @@
+{
+  "name": "Pan de Nube — Gestión Artesanal",
+  "description": "Sistema web de gestión de inventario, alertas de stock, consumos y recetario para la repostería Pan de Nube.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

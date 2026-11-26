@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  --bg-white: #FFFFFF;
+  --bg-cream: #FFF9FA;
+  --pink-pastel: #FADADD;
+  --pink-hover: #F8C8DC;
+  --magenta: #D81B60;
+  --magenta-dark: #C2185B;
+  --brown-text: #4E342E;
+  --brown-dark: #3E2723;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html, body {
+    background-color: var(--bg-cream);
+    color: var(--brown-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    color: var(--brown-dark);
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

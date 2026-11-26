@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pan de Nube — Gestión de Repostería</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Contenedor global de notificaciones toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- VISTA 1: LOGIN / REGISTRO -->
+  <section id="auth-view" class="auth-wrapper">
+    <main class="auth-card">
+      <div class="auth-brand-panel">
+        <p class="auth-kicker">Obrador · Inventario y Recetario</p>
+        <h1>Pan de Nube</h1>
+        <p class="auth-lead">
+          Control diario de existencias, alertas de reposición, consumos y recetas artesanales.
+        </p>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="segmented-tabs" role="tablist" aria-label="Modo de acceso">
+          <button type="button" id="tab-login" class="seg-btn active" role="tab" aria-selected="true">
+            Iniciar sesión
+          </button>
+          <button type="button" id="tab-registro" class="seg-btn" role="tab" aria-selected="false">
+            Crear cuenta
+          </button>
+        </div>
+
+        <form id="auth-form" class="form-stack" novalidate>
+          <div class="field-group">
+            <label for="auth-usuario">Usuario</label>
+            <input id="auth-usuario" type="text" placeholder="Ej. pastelera_ana" autocomplete="username" required />
+          </div>
+
+          <div class="field-group">
+            <label for="auth-password">Contraseña</label>
+            <input id="auth-password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+
+          <p id="auth-error" class="inline-error hidden" role="alert"></p>
+
+          <button type="submit" id="auth-submit" class="btn-primary btn-full">
+            Entrar al panel
+          </button>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <!-- VISTA 2: DASHBOARD PRINCIPAL -->
+  <div id="dashboard-view" class="dashboard-layout hidden">
+    <!-- Barra lateral escritorio -->
+    <aside class="sidebar" aria-label="Menú principal">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <h2>Pan de Nube</h2>
+          <p id="sidebar-user" class="sidebar-user">Hola, usuario</p>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-link active" data-section="inventario">
+            <span>Inventario</span>
+            <span id="nav-alert-count" class="nav-count hidden">0</span>
+          </button>
+          <button type="button" class="nav-link" data-section="registrar">
+            <span>Registrar ingrediente</span>
+          </button>
+          <button type="button" class="nav-link" data-section="consumos">
+            <span>Consumos</span>
+          </button>
+          <button type="button" class="nav-link" data-section="recetas">
+            <span>Recetario</span>
+          </button>
+        </nav>
+      </div>
+
+      <button type="button" id="btn-logout" class="btn-outline btn-full">
+        Cerrar sesión
+      </button>
+    </aside>
+
+    <!-- Cabecera móvil compacta -->
+    <header class="mobile-header">
+      <span class="mobile-brand">Pan de Nube</span>
+      <button type="button" id="btn-mobile-menu" class="btn-outline" aria-expanded="false">
+        Menú
+      </button>
+    </header>
+
+    <div id="mobile-drawer" class="mobile-drawer hidden">
+      <button type="button" class="nav-link active" data-section="inventario">Inventario</button>
+      <button type="button" class="nav-link" data-section="registrar">Registrar ingrediente</button>
+      <button type="button" class="nav-link" data-section="consumos">Consumos</button>
+      <button type="button" class="nav-link" data-section="recetas">Recetario</button>
+      <button type="button" id="btn-logout-mobile" class="btn-outline">Cerrar sesión</button>
+    </div>
+
+    <!-- Contenido dinámico de las 4 secciones -->
+    <main class="main-content">
+      <div class="content-container">
+
+        <!-- SECCIÓN 1: INVENTARIO Y ALERTAS -->
+        <section id="sec-inventario" class="panel-section">
+          <div class="section-header">
+            <div>
+              <h2>Inventario del Obrador</h2>
+              <p class="section-subtitle">Existencias actuales, mínimos requeridos y alertas de stock bajo.</p>
+            </div>
+            <button type="button" id="btn-goto-registrar" class="btn-primary">
+              + Registrar ingrediente
+            </button>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <span class="kpi-label">Ingredientes</span>
+              <strong id="kpi-total" class="kpi-value mono">0</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Alertas de stock bajo</span>
+              <strong id="kpi-alertas" class="kpi-value mono accent-text">0</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Costo listado</span>
+              <strong id="kpi-costo" class="kpi-value mono">$0.00</strong>
+            </div>
+          </div>
+
+          <div id="alertas-banner" class="alert-banner hidden" role="region" aria-label="Alertas de existencias bajas">
+            <div>
+              <strong id="alertas-titulo">Existencias bajas</strong>
+              <p id="alertas-detalle" class="alert-detail"></p>
+            </div>
+            <button type="button" id="btn-toggle-alertas" class="btn-outline-magenta">
+              Filtrar alertas
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <input
+              type="search"
+              id="search-inventario"
+              class="search-input"
+              placeholder="Buscar ingrediente..."
+              aria-label="Buscar ingrediente"
+            />
+            <div class="filter-group" role="group" aria-label="Filtrar inventario">
+              <button type="button" id="filter-todos" class="filter-btn active">Todos</button>
+              <button type="button" id="filter-alertas" class="filter-btn">Stock bajo</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ingrediente</th>
+                    <th class="num-col">Disponible</th>
+                    <th class="num-col">Mínimo</th>
+                    <th class="num-col">Costo</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-inventario"></tbody>
+              </table>
+            </div>
+            <p id="empty-inventario" class="empty-state hidden">
+              No hay ingredientes registrados todavía.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 2: REGISTRAR INGREDIENTE -->
+        <section id="sec-registrar" class="panel-section hidden">
+          <div class="section-header">
+            <div>
+              <h2>Registrar Ingrediente</h2>
+              <p class="section-subtitle">Guarda nuevos insumos en ingredientes.txt con su unidad y mínimo.</p>
+            </div>
+          </div>
+
+          <form id="form-ingrediente" class="card-panel form-stack narrow-panel">
+            <div class="field-group">
+              <label for="ing-nombre">Nombre del ingrediente</label>
+              <input id="ing-nombre" type="text" placeholder="Ej. Harina de trigo" required />
+            </div>
+
+            <div class="field-group">
+              <label for="ing-unidad">Unidad de medida</label>
+              <select id="ing-unidad">
+                <option value="g">Gramos (g)</option>
+                <option value="ml">Mililitros (ml)</option>
+                <option value="pza">Por piezas (pza)</option>
+              </select>
+            </div>
+
+            <div class="grid-3">
+              <div class="field-group">
+                <label for="ing-cantidad">Cantidad disponible</label>
+                <input id="ing-cantidad" type="number" min="0" step="0.01" placeholder="500" required />
+              </div>
+              <div class="field-group">
+                <label for="ing-minimo">Mínimo requerido</label>
+                <input id="ing-minimo" type="number" min="0" step="0.01" placeholder="200" required />
+              </div>
+              <div class="field-group">
+                <label for="ing-costo">Costo ($)</label>
+                <input id="ing-costo" type="number" min="0" step="0.01" placeholder="95.50" required />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Guardar ingrediente</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- SECCIÓN 3: CONSUMOS -->
+        <section id="sec-consumos" class="panel-section hidden">
+          <div class="section-header">
+            <div>
+              <h2>Registro e Historial de Consumos</h2>
+              <p class="section-subtitle">Descuenta del inventario y guarda cada uso en gastos.txt.</p>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <form id="form-consumo" class="card-panel form-stack">
+              <h3>Registrar consumo</h3>
+
+              <div class="field-group">
+                <label for="cons-nombre">Ingrediente</label>
+                <select id="cons-nombre" required>
+                  <option value="">Selecciona un ingrediente...</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="cons-cantidad">Cantidad utilizada</label>
+                <input id="cons-cantidad" type="number" min="0.01" step="0.01" placeholder="100" required />
+              </div>
+
+              <div class="field-group">
+                <label for="cons-fecha">Fecha (dd/mm/aaaa)</label>
+                <input id="cons-fecha" type="text" placeholder="24/11/2026" required />
+              </div>
+
+              <button type="submit" class="btn-primary btn-full">Descontar y registrar</button>
+            </form>
+
+            <div class="table-card">
+              <div class="table-card-head">
+                <h3>Historial de consumos</h3>
+                <span id="consumos-count" class="mono muted-text">0 registros</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Ingrediente</th>
+                      <th class="num-col">Cantidad</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-consumos"></tbody>
+                </table>
+              </div>
+              <p id="empty-consumos" class="empty-state hidden">
+                Aún no hay consumos registrados.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 4: RECETARIO -->
+        <section id="sec-recetas" class="panel-section hidden">
+          <div class="section-header">
+            <div>
+              <h2>Recetario de la Casa</h2>
+              <p class="section-subtitle">Recetas cargadas desde recetas.txt.</p>
+            </div>
+            <button type="button" id="btn-recetas-inventario" class="btn-outline">
+              Revisar inventario
+            </button>
+          </div>
+
+          <div id="grid-recetas" class="recipes-grid"></div>
+          <p id="empty-recetas" class="empty-state hidden">
+            No hay recetas registradas en recetas.txt.
+          </p>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
